@@ -16,7 +16,7 @@ A program that draws anything starts by getting a screen and opening it. What th
 | `NewTerminfoScreen` | the same screen, for code that wants its dependence on `$TERM` said out loud | [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
 | `NewTerminfoScreenFromTty` | builds that screen on a Tty of your own, which is how a mock or a named device becomes the screen | [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
 | `TerminfoScreenOption` | the type both constructors take the options as, one method deep and closed to anything outside the package | [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
-| `OptColors` | says how many colors there are instead of letting the environment say, where 0 means none | [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
+| `OptColors` | says how many colors there are instead of letting the environment or the reader say, where 0 means none and any count above 256 is how a program asks for 24-bit color | [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
 | `OptTerm` | says what terminal this is instead of reading `$TERM`, which is what a test or an exotic box needs | [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
 | `OptAltScreen` | turns the alternate screen buffer off, on by default, and the reader can still overrule it | [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
 | `OptSanitizeContent` | strips control characters out of text before drawing it, which is slower and harder to attack | [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
@@ -159,7 +159,7 @@ Four calls and one type, and shapes are the part of a terminal most likely to ig
 |---|---|---|
 | `ShowCursor` | puts the cursor at a cell, and hides it if the position is off screen or is -1, -1 | [screen.go](https://github.com/gdamore/tcell/blob/main/screen.go), [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
 | `HideCursor` | hides it, which the doc comment calls an alias for showing it at -1, -1 | [screen.go](https://github.com/gdamore/tcell/blob/main/screen.go), [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
-| `GetCursor` | where it was last told to be, or -1, -1 when it is hidden | [screen.go](https://github.com/gdamore/tcell/blob/main/screen.go), [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
+| `GetCursor` | where it was last told to be; a negative pair reads back as -1, -1, which is all HideCursor does, while an off-screen position comes back exactly as it was given and is hidden only on output | [screen.go](https://github.com/gdamore/tcell/blob/main/screen.go), [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
 | `SetCursorStyle` | asks for a shape, a blink state and a color, and does nothing on a terminal that cannot | [screen.go](https://github.com/gdamore/tcell/blob/main/screen.go) |
 | `CursorStyle` | the shapes: block, bar or underline, each one steady or blinking | [screen.go](https://github.com/gdamore/tcell/blob/main/screen.go) |
 
@@ -296,7 +296,7 @@ Five questions about the terminal the program is standing in. The answers are se
 
 | Symbol | What it does | Where it lives |
 |---|---|---|
-| `Colors` | how many colors this terminal has, zero meaning monochrome | [screen.go](https://github.com/gdamore/tcell/blob/main/screen.go), [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
+| `Colors` | how many colors this terminal has, where zero means monochrome and 16777216 means 24-bit color is what this screen sends, which no other call tells a program | [screen.go](https://github.com/gdamore/tcell/blob/main/screen.go), [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
 | `Terminal` | the terminal's name and version, either one empty when it never said | [screen.go](https://github.com/gdamore/tcell/blob/main/screen.go), [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
 | `Tty` | the device underneath, when this screen is a terminal at all | [screen.go](https://github.com/gdamore/tcell/blob/main/screen.go), [tty.go](https://github.com/gdamore/tcell/blob/main/tty.go) |
 | `CharacterSet` | the locale's codeset, for diagnostics: text is translated to UTF-8 either way | [screen.go](https://github.com/gdamore/tcell/blob/main/screen.go), [tscreen.go](https://github.com/gdamore/tcell/blob/main/tscreen.go) |
@@ -381,7 +381,7 @@ A program that wants the first two can reach the same door through `Tty` and the
 | `Key*` | 214 virtual key codes: printable aliases, function keys, editing keys, physical key names, the legacy CTRL letters | [pkg.go.dev](https://pkg.go.dev/github.com/gdamore/tcell/v3@main#Key) |
 | `Rune*` | 32 box-drawing and graphical glyphs, named after the terminfo strings they stand in for | [pkg.go.dev](https://pkg.go.dev/github.com/gdamore/tcell/v3@main#pkg-constants) |
 | `Mod*` | 16 modifier bits, every one of them either plain or left and right variants | [pkg.go.dev](https://pkg.go.dev/github.com/gdamore/tcell/v3@main#ModMask) |
-| `Button*` | eight mouse buttons including the thumb buttons, as the mask a mouse report carries | [pkg.go.dev](https://pkg.go.dev/github.com/gdamore/tcell/v3@main#ButtonMask) |
+| `Button*` | twelve names for the mask a mouse report carries: the eight buttons (the thumb buttons among them), a none, and three aliases for buttons one to three | [pkg.go.dev](https://pkg.go.dev/github.com/gdamore/tcell/v3@main#ButtonMask) |
 | `Wheel*` | the four wheel directions, declared in the same block as the buttons and reported the same way | [pkg.go.dev](https://pkg.go.dev/github.com/gdamore/tcell/v3@main#ButtonMask) |
 | `Attr*` | the eight attribute bits behind the deprecated mask calls, where underline is deliberately not one of them | [pkg.go.dev](https://pkg.go.dev/github.com/gdamore/tcell/v3@main#AttrMask) |
 | `CursorStyle*` | the seven cursor shapes, six of them one shape in two blink states | [pkg.go.dev](https://pkg.go.dev/github.com/gdamore/tcell/v3@main#pkg-constants) |
